@@ -5,6 +5,8 @@ TagManager:
   serializedVersion: 3
   tags:
   - Penguin
+  - Ice
+  - Ground
   layers:
   - Default
   - TransparentFX

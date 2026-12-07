@@ -9,6 +9,7 @@ public class CS_Player_Movement : MonoBehaviour
     [SerializeField] float verticalSpeed;
     [SerializeField] float jumpHeight;
     [SerializeField] GameObject player;
+    [SerializeField] float speed;
 
     private void Start()
     {
@@ -17,13 +18,19 @@ public class CS_Player_Movement : MonoBehaviour
 
     private void Update()
     {
+
         float z = Input.GetAxis("Vertical") * verticalSpeed;
         float x = Input.GetAxis("Horizontal") * horizontalSpeed;
 
-        z *= Time.deltaTime;
-        x *= Time.deltaTime;
+        Vector3 direction = z * transform.forward + x* transform.right;
 
-        transform.Translate(x, 0, z);
+        //transform.Translate(x, 0, z);
+
+        rb.AddForce(direction, ForceMode.Force);
+
+        //Debug.Log(rb.linearVelocity);
+
+        //rb.linearVelocity = new Vector3(x, 0, z)* horizontalSpeed;
 
         if (Input.GetKeyDown(KeyCode.Space))
         {
