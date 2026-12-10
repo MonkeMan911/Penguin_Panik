@@ -10,6 +10,7 @@ public class CS_Player_Movement : MonoBehaviour
     [SerializeField] float jumpHeight;
     [SerializeField] GameObject player;
     [SerializeField] float speed;
+    [SerializeField] bool bCanJump = true;
 
     private void Start()
     {
@@ -31,10 +32,12 @@ public class CS_Player_Movement : MonoBehaviour
         //Debug.Log(rb.linearVelocity);
 
         //rb.linearVelocity = new Vector3(x, 0, z)* horizontalSpeed;
-
-        if (Input.GetKeyDown(KeyCode.Space))
+        if (bCanJump) 
         {
-            rb.AddForce(Vector3.up * jumpHeight, ForceMode.Impulse);
+            if (Input.GetKeyDown(KeyCode.Space))
+            {
+                rb.AddForce(Vector3.up * jumpHeight, ForceMode.Impulse);
+            }
         }
         if (Input.GetKeyDown(KeyCode.LeftControl))
         {
