@@ -7,6 +7,7 @@ TagManager:
   - Penguin
   - Ice
   - Ground
+  - Slider
   layers:
   - Default
   - TransparentFX

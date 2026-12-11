@@ -7,16 +7,29 @@ public class CS_Swimming : MonoBehaviour
 {
     [SerializeField] GameObject swimFilter;
     private GameObject playerPos;
+    private GameObject o2Slider;
     [SerializeField] Image swimWarningMessage;
     private float swimY;
     int index = 0;
+    [SerializeField] private float maxOxygenLevels;
+    private float currentOxygenLevels;
 
     private void Start()
     {
         swimWarningMessage.gameObject.SetActive(false);
         playerPos = GameObject.FindGameObjectWithTag("Player");
+        o2Slider = GameObject.FindGameObjectWithTag("Slider");
         swimY = playerPos.transform.position.y;
         Debug.Log(swimY);
+        if (o2Slider.TryGetComponent(out Slider oxygenSlider) == true) 
+        {
+            oxygenSlider.maxValue = maxOxygenLevels;
+            oxygenSlider.enabled = false;
+            oxygenSlider.gameObject.SetActive(false);
+            currentOxygenLevels = maxOxygenLevels;
+            Debug.Log("Set Levels " + oxygenSlider.value);
+        }
+        
     }
 
     private void OnTriggerEnter(Collider other)
@@ -28,6 +41,13 @@ public class CS_Swimming : MonoBehaviour
                 rb.AddForce(Vector3.up, ForceMode.Impulse);
             }
             swimWarningMessage.gameObject.SetActive(true);
+            if (o2Slider.gameObject.TryGetComponent(out Slider oxygenSlider)) 
+            {
+                oxygenSlider.enabled = true;
+                oxygenSlider.gameObject.SetActive(true);
+                oxygenSlider.value = currentOxygenLevels;
+                Debug.Log("Levels " + oxygenSlider.value);
+            }
         }
         if (other.CompareTag("Penguin")) 
         {
@@ -52,6 +72,7 @@ public class CS_Swimming : MonoBehaviour
                 }
             }
             StartCoroutine(SwimWarningLerp());
+
         }
         if (other.CompareTag("Penguin")) 
         {
@@ -70,6 +91,13 @@ public class CS_Swimming : MonoBehaviour
             {
                 rb.useGravity = true;
                 swimFilter.SetActive(false);
+            }
+            if (o2Slider.gameObject.TryGetComponent(out Slider oxygenSlider)) 
+            {
+                oxygenSlider.enabled = false;
+                oxygenSlider.gameObject.SetActive(false);
+                oxygenSlider.value = maxOxygenLevels;
+                Debug.Log("Levels " + oxygenSlider.value);
             }
             swimWarningMessage.gameObject.SetActive(false);
         }
