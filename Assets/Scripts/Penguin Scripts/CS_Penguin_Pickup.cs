@@ -9,6 +9,7 @@ public class CS_Penguin_Pickup : MonoBehaviour, IInteractable
     void Start()
     {
         isHolding = false;
+        middleObject = FindAnyObjectByType<CS_Empty_Hand_Script>().transform;
     }
     void Update()
     {
@@ -24,7 +25,7 @@ public class CS_Penguin_Pickup : MonoBehaviour, IInteractable
         {
             transform.parent = middleObject;
             transform.localPosition = Vector3.zero;
-            transform.rotation = middleObject.rotation;
+            transform.rotation = middleObject.transform.rotation;
             isHolding = true;
         }
         if (!isInteracted) 

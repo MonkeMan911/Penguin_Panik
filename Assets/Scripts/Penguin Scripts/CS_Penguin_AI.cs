@@ -1,24 +1,30 @@
 using UnityEngine;
+using UnityEngine.AI;
+using System.Collections;
 
 public class CS_Penguin_AI : MonoBehaviour
 {
-
+    [SerializeField] public NavMeshAgent agent;
+    [SerializeField] GameObject[] wavePoints; 
     void Start()
     {
-
+        wavePoints = new GameObject[wavePoints.Length];
+        wavePoints = GameObject.FindGameObjectsWithTag("Wave Points");
+        agent = GetComponent<NavMeshAgent>();
+        StartCoroutine(RandomPT());
     }
-
-    private void Update()
-    {
-
-    }
-
     void PenguinTravel() 
     {
-        float y = 0f;
-        y = Mathf.Clamp(y, -21, 22);
-        float x = 0f;
-        x = Mathf.Clamp(x, -19, 20);
+        int randomPosNum;
+        randomPosNum = Random.Range(1, wavePoints.Length);
+        agent.SetDestination(wavePoints[randomPosNum].transform.position);
+    }
 
+    IEnumerator RandomPT() 
+    {
+        yield return new WaitForSeconds(5);
+        PenguinTravel();
+        yield return null;
+        StartCoroutine(RandomPT());
     }
 }
