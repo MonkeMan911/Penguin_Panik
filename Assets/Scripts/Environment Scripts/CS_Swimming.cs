@@ -1,13 +1,16 @@
 using System.Collections;
+using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class CS_Swimming : MonoBehaviour
 {
     [SerializeField] GameObject swimFilter;
+    [SerializeField] bool bStartDrowning;
+    [SerializeField] bool bBreathing;
     private GameObject playerPos;
-    private GameObject o2Slider;
+    public GameObject o2Slider;
     [SerializeField] Image swimWarningMessage;
     private float swimY;
     int index = 0;
@@ -18,18 +21,44 @@ public class CS_Swimming : MonoBehaviour
     {
         swimWarningMessage.gameObject.SetActive(false);
         playerPos = GameObject.FindGameObjectWithTag("Player");
-        o2Slider = GameObject.FindGameObjectWithTag("Slider");
         swimY = playerPos.transform.position.y;
         Debug.Log(swimY);
-        if (o2Slider.TryGetComponent(out Slider oxygenSlider) == true) 
+        if (o2Slider.TryGetComponent(out Slider oxygenSlider))
         {
             oxygenSlider.maxValue = maxOxygenLevels;
             oxygenSlider.enabled = false;
             oxygenSlider.gameObject.SetActive(false);
             currentOxygenLevels = maxOxygenLevels;
+            oxygenSlider.value = currentOxygenLevels;
             Debug.Log("Set Levels " + oxygenSlider.value);
         }
-        
+        bStartDrowning = false;
+        bBreathing = false;
+    }
+
+    private void Update()
+    {
+        if (bStartDrowning && !bBreathing)
+        {
+            currentOxygenLevels -= Time.deltaTime;
+            if (o2Slider.TryGetComponent(out Slider oxySlider)) 
+            {
+                oxySlider.value = currentOxygenLevels;
+            }
+            if (currentOxygenLevels <= 0)
+            {
+                SceneManager.LoadScene("Penguin Panik");
+            }
+        }
+        else if (!bStartDrowning && bBreathing)
+        {
+            currentOxygenLevels += Time.deltaTime;
+            if (currentOxygenLevels >= maxOxygenLevels)
+            {
+                currentOxygenLevels = maxOxygenLevels;
+                bBreathing = false;
+            }
+        }
     }
 
     private void OnTriggerEnter(Collider other)
@@ -45,8 +74,14 @@ public class CS_Swimming : MonoBehaviour
             {
                 oxygenSlider.enabled = true;
                 oxygenSlider.gameObject.SetActive(true);
+                currentOxygenLevels = maxOxygenLevels;
                 oxygenSlider.value = currentOxygenLevels;
                 Debug.Log("Levels " + oxygenSlider.value);
+            }
+            if (o2Slider != null)
+            {
+                bStartDrowning = true;
+                Debug.Log("start drowing");
             }
         }
         if (other.CompareTag("Penguin")) 
@@ -54,7 +89,6 @@ public class CS_Swimming : MonoBehaviour
             if (other.gameObject.TryGetComponent(out Rigidbody rb))
             {
                 rb.AddForce(Vector3.up, ForceMode.Impulse);
-
             }
         }
     }
@@ -71,6 +105,7 @@ public class CS_Swimming : MonoBehaviour
                     rb.AddForce(Vector3.down, ForceMode.Impulse);
                 }
             }
+           
             StartCoroutine(SwimWarningLerp());
 
         }
@@ -100,6 +135,7 @@ public class CS_Swimming : MonoBehaviour
                 Debug.Log("Levels " + oxygenSlider.value);
             }
             swimWarningMessage.gameObject.SetActive(false);
+            bStartDrowning = false;
         }
         if (other.CompareTag("Penguin"))
         {

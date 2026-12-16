@@ -1,3 +1,5 @@
+using System.Collections;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -6,11 +8,14 @@ public class CS_Penguin_Drop_Point : MonoBehaviour
     [SerializeField] Vector3 jailOffset;
     [SerializeField] int amountInside;
     bool canAdd1 = false;
-    [SerializeField] GameObject[] penguins;
+    [SerializeField] GameObject penguin;
+    [SerializeField] GameObject player;
+    [SerializeField] GameObject teleportPoint;
 
     private void Start()
     {
-        penguins = GameObject.FindGameObjectsWithTag("Penguin");
+        penguin = GameObject.FindGameObjectWithTag("Penguin");
+        player = GameObject.FindGameObjectWithTag("Player");
     }
 
     private void OnTriggerStay(Collider other)
@@ -33,14 +38,22 @@ public class CS_Penguin_Drop_Point : MonoBehaviour
             }
             if (amountInside >= 1)
             {
-                if (penguins[penguins.Length - 1].gameObject.TryGetComponent(out NavMeshAgent navAgent) && penguins[penguins.Length -1 ].gameObject.TryGetComponent(out CS_Penguin_AI penguinAI))
+                if (penguin.TryGetComponent(out CS_Penguin_AI penguinAI) && penguin.TryGetComponent(out NavMeshAgent navAgent))
                 {
                     penguinAI.agent.isStopped = true;
                     penguinAI.StopAllCoroutines();
                     navAgent.enabled = false;
                     Debug.Log(navAgent.enabled);
                 }
+                StartCoroutine(TeleportDelay());
+                amountInside--;
             }
         }
+    }
+
+    IEnumerator TeleportDelay() 
+    {
+        yield return new WaitForSeconds(5);
+        player.transform.position = teleportPoint.transform.position;
     }
 }

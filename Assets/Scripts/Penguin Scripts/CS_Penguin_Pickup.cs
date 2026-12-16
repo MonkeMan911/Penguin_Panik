@@ -1,4 +1,3 @@
-using TreeEditor;
 using UnityEngine;
 
 public class CS_Penguin_Pickup : MonoBehaviour, IInteractable

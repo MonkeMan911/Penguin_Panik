@@ -10,7 +10,7 @@ public class CS_Player_Movement : MonoBehaviour
     [SerializeField] float jumpHeight;
     [SerializeField] GameObject player;
     [SerializeField] float speed;
-    [SerializeField] bool bCanJump = true;
+    [SerializeField] public bool bCanJump = true;
 
     private void Start()
     {
